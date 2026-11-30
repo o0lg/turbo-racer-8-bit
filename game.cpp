@@ -59,5 +59,52 @@ void prosesKontrolPemain() {
 
     timeout(delay);
     
+int ch = getch();
 
+    if (ch == KEY_LEFT && px > BATAS_KIRI) {
+        px--;
+    }
+    else if (ch == KEY_RIGHT && px < BATAS_KANAN) {
+        px++;
+    }
+    else if (ch == 'q') {
+        nyawa = 0;
+    }
+}
+
+void munculkanMusuh() {
+    if (rand() % 3 == 0) {
+        int i = rand() % JUMLAH_MUSUH;
+
+        if (ey[i] == -1) {
+            ex[i] = 1 + rand() % 15;
+            ey[i] = 0;
+        }
+    }
+}
+
+int main() {
+    inisialisasiGame();
+
+    while (nyawa > 0) {
+
+        prosesKontrolPemain();
+
+        if (nyawa <= 0) {
+            break;
+        }
+
+        munculkanMusuh();
+
+        clear();
+        frame++;
+
+        for (int y = 0; y < TINGGI_JALAN; y++) {
+            mvaddch(y, 0, '|');
+            mvaddch(y, 16, '|');
+
+            if ((y + frame) % 4 < 2) {
+                mvaddch(y, 8, '.');
+            }
+        }
             
