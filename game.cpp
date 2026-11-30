@@ -107,4 +107,57 @@ int main() {
                 mvaddch(y, 8, '.');
             }
         }
-            
+        for (int i = 0; i < JUMLAH_MUSUH; i++) {
+
+            if (ey[i] == -1) {
+                continue;
+            }
+
+            ey[i]++;
+
+            if (ey[i] == 18 && ex[i] == px) {
+                nyawa--;
+                ey[i] = -1;
+                beep();
+            }
+            else if (ey[i] > 19) {
+                ey[i] = -1;
+                skor++;
+            }
+            else {
+                attron(COLOR_PAIR(2));
+                mvaddch(ey[i], ex[i], 'V');
+                attroff(COLOR_PAIR(2));
+            }
+        }
+
+        attron(COLOR_PAIR(1));
+        mvaddch(18, px, 'A');
+        attroff(COLOR_PAIR(1));
+
+        mvprintw(1, 19, "SKOR  : %d", skor);
+        mvprintw(2, 19, "REKOR : %d", rekor);
+        mvprintw(3, 19, "NYAWA : %d", nyawa);
+
+        refresh();
+    }
+
+    if (skor > rekor) {
+        ofstream tulis("skor.txt");
+        tulis << skor;
+        tulis.close();
+    }
+
+    clear();
+    mvprintw(8, 5, "GAME OVER");
+    mvprintw(10, 5, "Skor kamu: %d", skor);
+    mvprintw(12, 5, "Tekan tombol apa saja...");
+    refresh();
+
+    timeout(-1);
+    getch();
+
+    endwin();
+
+    return 0;
+}
