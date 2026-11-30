@@ -143,3 +143,30 @@ while (nyawa > 0) {
             attroff(COLOR_PAIR(2));
         }
     }
+attron(COLOR_PAIR(1));
+        mvaddch(18, px, 'A');
+        attroff(COLOR_PAIR(1));
+
+        mvprintw(1, 19, "SKOR  : %d", skor);
+        mvprintw(2, 19, "REKOR : %d", rekor);
+        mvprintw(3, 19, "NYAWA : %d", nyawa);
+        refresh();
+    }
+
+    if (skor > rekor) {
+        ofstream tulis("skor.txt");
+        tulis << skor;
+        tulis.close();
+    }
+
+    clear();
+    mvprintw(8, 5, "GAME OVER");
+    mvprintw(10, 5, "Skor kamu: %d", skor);
+    mvprintw(12, 5, "Tekan tombol apa saja...");
+    refresh();
+    timeout(-1);
+    getch();
+    endwin();
+
+    return 0;
+}
