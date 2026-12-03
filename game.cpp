@@ -1,3 +1,4 @@
+
 #include <ncurses.h>
 #include <fstream>
 #include <cstdlib>
@@ -17,6 +18,11 @@ int frame = 0;
 
 int ex[JUMLAH_MUSUH];
 int ey[JUMLAH_MUSUH];
+
+int itemX = -1;
+int itemY = -1;
+bool immunity = false;
+time_t waktuImmunity = 0;
 
 void muatHighScore() {
     ifstream file("skor.txt");
@@ -58,7 +64,8 @@ void inisialisasiGame() {
     mvprintw(5, 3, "TURBO RACER 8-BIT");
     mvprintw(7, 3, "Hindari mobil V !");
     mvprintw(8, 3, "Nyawa: 3. Habis = GAME OVER");
-    mvprintw(10, 3, "Tekan tombol apa saja...");
+    mvprintw(10, 3, "Ambil item * untuk Immunity 7 Detik!");
+    mvprintw(12, 3, "Tekan tombol apa saja...");
     refresh();
     getch();
 }
@@ -96,6 +103,45 @@ void munculkanMusuh() {
     }
 }
 
+void munculkanItem() {
+    if (itemY == -1 && rand() % 100 == 0) {
+        itemX = 1 + rand() % 15;
+        itemY = 0;
+    }
+}
+
+void prosesItem() {
+    if (itemY == -1) {
+        return;
+    }
+
+    itemY++;
+
+    if (itemY == 18 && itemX == px) {
+        immunity = true;
+        waktuImmunity = time(0) + 7;
+        itemY = -1;
+        beep();
+    }
+    else if (itemY > 19) {
+        itemY = -1;
+    }
+}
+
+void gambarItem() {
+    if (itemY != -1) {
+        attron(COLOR_PAIR(1));
+        mvaddch(itemY, itemX, '*');
+        attroff(COLOR_PAIR(1));
+    }
+}
+
+void prosesImmunity() {
+    if (immunity && time(0) >= waktuImmunity) {
+        immunity = false;
+    }
+}
+
 int main() {
     inisialisasiGame();
 
@@ -108,6 +154,9 @@ int main() {
         }
 
         munculkanMusuh();
+        munculkanItem();
+        prosesItem();
+        prosesImmunity();
 
         clear();
         frame++;
@@ -130,9 +179,13 @@ int main() {
             ey[i]++;
 
             if (ey[i] == 18 && ex[i] == px) {
-                nyawa--;
+
+                if (!immunity) {
+                    nyawa--;
+                    beep();
+                }
+
                 ey[i] = -1;
-                beep();
             }
             else if (ey[i] > 19) {
                 ey[i] = -1;
@@ -145,6 +198,8 @@ int main() {
             }
         }
 
+        gambarItem();
+
         attron(COLOR_PAIR(1));
         mvaddch(18, px, 'A');
         attroff(COLOR_PAIR(1));
@@ -152,6 +207,8 @@ int main() {
         mvprintw(1, 19, "SKOR  : %d", skor);
         mvprintw(2, 19, "REKOR : %d", rekor);
         mvprintw(3, 19, "NYAWA : %d", nyawa);
+        mvprintw(4, 19, "IMMUNITY: %s",
+                 immunity ? "AKTIF" : "NONAKTIF");
 
         refresh();
     }
