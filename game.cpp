@@ -18,6 +18,24 @@ int frame = 0;
 int ex[JUMLAH_MUSUH];
 int ey[JUMLAH_MUSUH];
 
+void muatHighScore() {
+    ifstream file("skor.txt");
+
+    if (file.is_open()) {
+        file >> rekor;
+        file.close();
+    }
+}
+
+void simpanHighScore() {
+    ofstream file("skor.txt");
+
+    if (file.is_open()) {
+        file << skor;
+        file.close();
+    }
+}
+
 void inisialisasiGame() {
     srand(time(0));
 
@@ -25,12 +43,7 @@ void inisialisasiGame() {
         ey[i] = -1;
     }
 
-    ifstream baca("skor.txt");
-
-    if (baca.is_open()) {
-        baca >> rekor;
-        baca.close();
-    }
+    muatHighScore();
 
     initscr();
     cbreak();
@@ -58,8 +71,8 @@ void prosesKontrolPemain() {
     }
 
     timeout(delay);
-    
-int ch = getch();
+
+    int ch = getch();
 
     if (ch == KEY_LEFT && px > BATAS_KIRI) {
         px--;
@@ -107,6 +120,7 @@ int main() {
                 mvaddch(y, 8, '.');
             }
         }
+
         for (int i = 0; i < JUMLAH_MUSUH; i++) {
 
             if (ey[i] == -1) {
@@ -143,9 +157,8 @@ int main() {
     }
 
     if (skor > rekor) {
-        ofstream tulis("skor.txt");
-        tulis << skor;
-        tulis.close();
+        rekor = skor;
+        simpanHighScore();
     }
 
     clear();
