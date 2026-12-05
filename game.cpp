@@ -1,4 +1,3 @@
-
 #include <ncurses.h>
 #include <fstream>
 #include <cstdlib>
@@ -19,6 +18,7 @@ int frame = 0;
 int ex[JUMLAH_MUSUH];
 int ey[JUMLAH_MUSUH];
 
+// ===== Bagian Safira: variabel item immunity =====
 int itemX = -1;
 int itemY = -1;
 bool immunity = false;
@@ -103,6 +103,7 @@ void munculkanMusuh() {
     }
 }
 
+// ===== Bagian Safira: fungsi item immunity =====
 void munculkanItem() {
     if (itemY == -1 && rand() % 100 == 0) {
         itemX = 1 + rand() % 15;
@@ -154,9 +155,9 @@ int main() {
         }
 
         munculkanMusuh();
-        munculkanItem();
-        prosesItem();
-        prosesImmunity();
+        munculkanItem();      // Safira
+        prosesItem();         // Safira
+        prosesImmunity();     // Safira
 
         clear();
         frame++;
@@ -180,6 +181,7 @@ int main() {
 
             if (ey[i] == 18 && ex[i] == px) {
 
+                // Safira: kebal saat immunity aktif
                 if (!immunity) {
                     nyawa--;
                     beep();
@@ -198,7 +200,7 @@ int main() {
             }
         }
 
-        gambarItem();
+        gambarItem();         // Safira
 
         attron(COLOR_PAIR(1));
         mvaddch(18, px, 'A');
@@ -208,7 +210,7 @@ int main() {
         mvprintw(2, 19, "REKOR : %d", rekor);
         mvprintw(3, 19, "NYAWA : %d", nyawa);
         mvprintw(4, 19, "IMMUNITY: %s",
-                 immunity ? "AKTIF" : "NONAKTIF");
+                 immunity ? "AKTIF" : "NONAKTIF");   // Safira
 
         refresh();
     }
@@ -231,3 +233,8 @@ int main() {
 
     return 0;
 }
+
+
+    
+            k;
+        
